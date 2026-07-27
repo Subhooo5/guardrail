@@ -1,0 +1,14 @@
+-- Reset the audit chain after widening the hash pre-image.
+--
+-- ComputeHash previously covered only the seven Task 1 fields. The three spend
+-- columns added in 0003 were stored but not hashed, so they could be rewritten
+-- without breaking the chain — a hole in a log whose entire purpose is
+-- tamper-evidence. The hash now covers all ten fields.
+--
+-- Entries written under the old formula cannot verify under the new one, and
+-- rehashing them would mean re-signing history with a key it was never signed
+-- with — exactly the rewrite the chain exists to make visible. Pre-launch dev
+-- and seed data has no value worth preserving, so the chain restarts empty.
+--
+-- Only audit_log is cleared. Agents and their policies are left untouched.
+TRUNCATE TABLE audit_log;

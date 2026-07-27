@@ -1,0 +1,82 @@
+@import './styles/fonts.css';
+@import './styles/theme.css';
+@import 'tailwindcss';
+
+/* Class-based dark mode: the toggle stamps `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--gr-background);
+  --color-surface: var(--gr-surface);
+  --color-surface-raised: var(--gr-surface-raised);
+  --color-foreground: var(--gr-foreground);
+  --color-muted: var(--gr-muted);
+  --color-border: var(--gr-border);
+  --color-border-strong: var(--gr-border-strong);
+
+  --color-accent: var(--gr-accent);
+  --color-accent-hover: var(--gr-accent-hover);
+  --color-accent-foreground: var(--gr-accent-foreground);
+  --color-accent-subtle: var(--gr-accent-subtle);
+
+  --color-allow: var(--gr-allow);
+  --color-deny: var(--gr-deny);
+  --color-halt: var(--gr-halt);
+}
+
+@layer base {
+  * {
+    border-color: var(--gr-border);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--gr-background);
+    color: var(--gr-foreground);
+    font-family: var(--font-sans);
+    /* Calm, not playful: theme changes settle rather than snap. */
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gr-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Light entrance animation used by the home page. Respects reduced motion. */
+  @keyframes gr-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .animate-rise {
+    animation: gr-rise 250ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

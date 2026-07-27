@@ -1,0 +1,46 @@
+/*
+ * Guardrail design tokens. See DESIGN.md.
+ *
+ * Neutral near-white / near-black base with a single measured accent. Every
+ * surface colour is a variable so dark mode is a token swap, not a per-component
+ * concern.
+ */
+
+:root {
+  --gr-background: #fbfbfa;
+  --gr-surface: #ffffff;
+  --gr-surface-raised: #f4f4f2;
+  --gr-foreground: #14141a;
+  --gr-muted: #6b6b76;
+  --gr-border: #e3e3e0;
+  --gr-border-strong: #cfcfca;
+
+  --gr-accent: #2b52d6;
+  --gr-accent-hover: #1f3fb0;
+  --gr-accent-foreground: #ffffff;
+  --gr-accent-subtle: rgba(43, 82, 214, 0.08);
+
+  /* Enforcement states — used by later screens for allow / deny / halted. */
+  --gr-allow: #17754a;
+  --gr-deny: #a32020;
+  --gr-halt: #b45309;
+}
+
+.dark {
+  --gr-background: #0a0a0b;
+  --gr-surface: #111113;
+  --gr-surface-raised: #18181b;
+  --gr-foreground: #ededf0;
+  --gr-muted: #8f8f99;
+  --gr-border: #232327;
+  --gr-border-strong: #34343a;
+
+  --gr-accent: #6b8bff;
+  --gr-accent-hover: #8aa3ff;
+  --gr-accent-foreground: #0a0a0b;
+  --gr-accent-subtle: rgba(107, 139, 255, 0.12);
+
+  --gr-allow: #4ade80;
+  --gr-deny: #f87171;
+  --gr-halt: #fbbf24;
+}

@@ -1,0 +1,50 @@
+# --- Environment --------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Node ---------------------------------------------------------------
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vite/
+
+# --- Go -----------------------------------------------------------------
+# Compiled binaries and test/coverage artifacts.
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+# `go build` in backend/ drops a binary named after the module dir.
+backend/server
+backend/backend
+loadtest/simulate
+vendor/
+
+# --- OS / editor --------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# --- Files --------------------------------------------------------
+CLAUDE.md
+DESIGN.md
