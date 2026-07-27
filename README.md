@@ -20,7 +20,6 @@ Built for Codestreet 2026.
 | Operator dashboard              | `frontend/`                    |
 | Accuracy + latency benchmark    | `loadtest/`                    |
 
-Scope is fixed to these five things — see `CLAUDE.md`.
 
 ## Stack
 
@@ -35,6 +34,9 @@ No external services. No third-party API keys anywhere in this project.
 - Go 1.25 or newer
 - Node 20 or newer
 - Docker (with Docker Desktop running)
+
+## Demo
+https://github.com/user-attachments/assets/650fab0f-697f-4f5b-8ec1-5f53c1cb93b8
 
 ## Running locally
 
@@ -178,9 +180,6 @@ the log reads as one ordered history. Fleet-wide events carry `agent_id = NULL`.
 Revoke and unrevoke are both idempotent — repeating either refreshes state rather than erroring, so
 an operator reacting to an incident never has to track whether their first request landed.
 
-## Project layout
-
-See `CLAUDE.md` for the annotated tree, scope rules and naming conventions, and `DESIGN.md` for the design system every screen follows.
 
 ## Configuration
 
