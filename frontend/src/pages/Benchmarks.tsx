@@ -10,6 +10,17 @@ import { useAgents } from '../hooks/useAgents'
 import { useBenchmarks } from '../hooks/useBenchmarks'
 import { useRunBenchmark } from '../hooks/useRunBenchmark'
 
+/**
+ * Turns the typed string into a usable count. An empty or unparseable field
+ * falls back to the default rather than blocking the run, and the value is
+ * clamped to the same maximum the backend enforces.
+ */
+function parseActions(raw: string): number {
+  const parsed = Math.trunc(Number(raw.trim()))
+  if (!Number.isFinite(parsed) || parsed < 1) return DEFAULT_ACTIONS_PER_AGENT
+  return Math.min(MAX_ACTIONS_PER_AGENT, parsed)
+}
+
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="bg-surface px-5 py-4">
@@ -66,7 +77,10 @@ function LatestRun({ run }: { run: BenchmarkRun }) {
 }
 
 export function Benchmarks() {
-  const [actionsPerAgent, setActionsPerAgent] = useState(DEFAULT_ACTIONS_PER_AGENT)
+  // Held as the raw string the operator is typing. Clamping on every keystroke
+  // is what caused "200" to land as "1200": an emptied field snapped back to the
+  // minimum, and the next digits appended to it. Parse once, at the point of use.
+  const [actionsDraft, setActionsDraft] = useState(String(DEFAULT_ACTIONS_PER_AGENT))
   const [selectedIds, setSelectedIds] = useState<string[]>([])
 
   const agents = useAgents()
@@ -81,7 +95,7 @@ export function Benchmarks() {
 
   function handleRun() {
     runBenchmark.mutate({
-      actions_per_agent: actionsPerAgent,
+      actions_per_agent: parseActions(actionsDraft),
       // Omitting the list means "every non-revoked agent" on the backend.
       ...(selectedIds.length > 0 ? { agent_ids: selectedIds } : {}),
     })
@@ -117,12 +131,11 @@ export function Benchmarks() {
               type="number"
               min={1}
               max={MAX_ACTIONS_PER_AGENT}
-              value={actionsPerAgent}
-              onChange={(e) =>
-                setActionsPerAgent(
-                  Math.max(1, Math.min(MAX_ACTIONS_PER_AGENT, Number(e.target.value) || 1)),
-                )
-              }
+              value={actionsDraft}
+              // No clamping here: an empty field has to stay empty mid-edit, or
+              // the operator cannot replace the value by clearing it first.
+              onChange={(e) => setActionsDraft(e.target.value)}
+              onBlur={() => setActionsDraft(String(parseActions(actionsDraft)))}
               className="mt-2 w-36 rounded-md border border-border bg-background px-3 py-2 font-mono text-sm outline-none transition-colors duration-200 focus:border-border-strong"
             />
           </div>

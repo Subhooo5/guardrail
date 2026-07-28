@@ -21,6 +21,8 @@ Built for Codestreet 2026.
 | Accuracy + latency benchmark    | `backend/internal/benchmark`   |
 
 
+![Guardrail architecture](docs/architecture.svg)
+
 ## Stack
 
 - **Backend** — Go 1.25+, chi, OPA (embedded Rego), pgx/v5, go-redis/v9, stdlib SSE
