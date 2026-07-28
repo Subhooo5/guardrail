@@ -16,6 +16,7 @@ import (
 
 	"guardrail/backend/internal/api"
 	"guardrail/backend/internal/audit"
+	"guardrail/backend/internal/benchmark"
 	"guardrail/backend/internal/enforcement"
 	"guardrail/backend/internal/policy"
 	"guardrail/backend/internal/spendcap"
@@ -74,7 +75,7 @@ func newHarness(t *testing.T) *harness {
 	auditLog := audit.New(st.DB)
 	limiter := spendcap.New(st.Redis)
 	router := api.NewRouter(st, enforcement.New(st.DB, engine, auditLog, limiter), auditLog, limiter,
-		api.Config{OperatorToken: operatorToken})
+		benchmark.New(st.DB, engine, limiter), api.Config{OperatorToken: operatorToken})
 
 	srv := httptest.NewServer(router)
 	t.Cleanup(srv.Close)

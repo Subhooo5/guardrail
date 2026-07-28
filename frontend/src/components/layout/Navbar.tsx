@@ -5,6 +5,7 @@ const links = [
   { to: '/policies', label: 'Policies' },
   { to: '/fleet', label: 'Fleet' },
   { to: '/audit', label: 'Audit Log' },
+  { to: '/benchmarks', label: 'Benchmarks' },
 ]
 
 export function Navbar() {

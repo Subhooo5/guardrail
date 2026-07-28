@@ -149,6 +149,46 @@ export function listAuditLog(limit = 100) {
   return api.get<{ entries: AuditEntry[] }>(`/v1/audit-log?limit=${limit}`).then((r) => r.entries)
 }
 
+/* ------------------------------------------------------------ benchmarks -- */
+
+export type BenchmarkAgentResult = {
+  agent_id: string
+  agent_name: string
+  actions: number
+  accuracy_pct: number
+}
+
+export type BenchmarkRun = {
+  id: string
+  started_at: string
+  completed_at: string
+  agent_count: number
+  actions_run: number
+  correct_decisions: number
+  accuracy_pct: number
+  latency_p50_ms: number
+  latency_p95_ms: number
+  latency_p99_ms: number
+  per_agent_breakdown: BenchmarkAgentResult[]
+}
+
+/** Matches the backend's cap; the input is clamped to it before submitting. */
+export const MAX_ACTIONS_PER_AGENT = 2000
+export const DEFAULT_ACTIONS_PER_AGENT = 200
+
+/**
+ * POST /v1/benchmarks/run — runs the harness synchronously and returns the
+ * summary. Omitting agent_ids benchmarks every non-revoked agent.
+ */
+export function runBenchmark(params: { agent_ids?: string[]; actions_per_agent?: number }) {
+  return api.post<BenchmarkRun>('/v1/benchmarks/run', params)
+}
+
+/** GET /v1/benchmarks — past runs, most recent first. */
+export function listBenchmarks() {
+  return api.get<{ runs: BenchmarkRun[]; latest: BenchmarkRun | null }>('/v1/benchmarks')
+}
+
 /* ----------------------------------------------------------- agent plane -- */
 
 /**

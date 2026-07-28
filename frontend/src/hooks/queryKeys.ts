@@ -7,6 +7,7 @@ export const queryKeys = {
   agentSpend: (agentId: string) => ['agent-spend', agentId] as const,
   systemState: ['system-state'] as const,
   auditLog: (limit: number) => ['audit-log', limit] as const,
+  benchmarks: ['benchmarks'] as const,
 }
 
 /**

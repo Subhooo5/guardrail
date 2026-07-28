@@ -1,5 +1,6 @@
 import { Activity, ArrowRight, CircleSlash, Gauge, ScrollText, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ControlPlaneDiagram } from '../components/home/ControlPlaneDiagram'
 import { Card } from '../components/ui/Card'
 
 // What an operator has to supply before Guardrail can decide anything.
@@ -68,11 +69,10 @@ export function Home() {
       </section>
 
       <section className="border-b border-border py-16">
-        {/* Placeholder for the control-plane diagram. Replaced with a real SVG later. */}
-        <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface-raised sm:h-72">
-          <span className="font-mono text-xs tracking-wide text-muted">
-            control-plane diagram — agent → guardrail → execution (coming soon)
-          </span>
+        <div className="flex items-center justify-center rounded-lg border border-border-strong bg-surface-raised px-6 py-8 sm:px-10">
+          <div className="w-full max-w-3xl text-foreground">
+            <ControlPlaneDiagram />
+          </div>
         </div>
       </section>
 

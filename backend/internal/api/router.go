@@ -11,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"guardrail/backend/internal/audit"
+	"guardrail/backend/internal/benchmark"
 	"guardrail/backend/internal/enforcement"
 	"guardrail/backend/internal/spendcap"
 	"guardrail/backend/internal/store"
@@ -25,16 +26,17 @@ type Config struct {
 }
 
 type server struct {
-	store     *store.Store
-	evaluator *enforcement.Evaluator
-	auditLog  *audit.Log
-	limiter   *spendcap.Limiter
-	cfg       Config
+	store      *store.Store
+	evaluator  *enforcement.Evaluator
+	auditLog   *audit.Log
+	limiter    *spendcap.Limiter
+	benchmarks *benchmark.Runner
+	cfg        Config
 }
 
 // NewRouter builds the HTTP handler tree.
-func NewRouter(st *store.Store, evaluator *enforcement.Evaluator, auditLog *audit.Log, limiter *spendcap.Limiter, cfg Config) http.Handler {
-	s := &server{store: st, evaluator: evaluator, auditLog: auditLog, limiter: limiter, cfg: cfg}
+func NewRouter(st *store.Store, evaluator *enforcement.Evaluator, auditLog *audit.Log, limiter *spendcap.Limiter, benchmarks *benchmark.Runner, cfg Config) http.Handler {
+	s := &server{store: st, evaluator: evaluator, auditLog: auditLog, limiter: limiter, benchmarks: benchmarks, cfg: cfg}
 
 	r := chi.NewRouter()
 
@@ -66,6 +68,10 @@ func NewRouter(st *store.Store, evaluator *enforcement.Evaluator, auditLog *audi
 			r.Post("/emergency-stop", s.emergencyStop)
 			r.Post("/emergency-stop/clear", s.clearEmergencyStop)
 			r.Get("/system-state", s.getSystemState)
+
+			// Self-test: enforcement accuracy and added latency.
+			r.Post("/benchmarks/run", s.runBenchmark)
+			r.Get("/benchmarks", s.listBenchmarks)
 		})
 
 		// Agent plane: an agent asking permission to act. Authenticated with

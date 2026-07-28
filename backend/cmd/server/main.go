@@ -15,6 +15,7 @@ import (
 
 	"guardrail/backend/internal/api"
 	"guardrail/backend/internal/audit"
+	"guardrail/backend/internal/benchmark"
 	"guardrail/backend/internal/enforcement"
 	"guardrail/backend/internal/policy"
 	"guardrail/backend/internal/spendcap"
@@ -71,10 +72,11 @@ func main() {
 	auditLog := audit.New(st.DB)
 	limiter := spendcap.New(st.Redis)
 	evaluator := enforcement.New(st.DB, engine, auditLog, limiter)
+	benchmarks := benchmark.New(st.DB, engine, limiter)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           api.NewRouter(st, evaluator, auditLog, limiter, api.Config{FrontendURL: cfg.FrontendURL, OperatorToken: cfg.OperatorToken}),
+		Handler:           api.NewRouter(st, evaluator, auditLog, limiter, benchmarks, api.Config{FrontendURL: cfg.FrontendURL, OperatorToken: cfg.OperatorToken}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

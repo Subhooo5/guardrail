@@ -22,12 +22,6 @@ const windowTTL = 172800 // 48h in seconds
 
 // checkAndSpend reads the current total, compares it against the cap, and
 // increments — all inside one Redis execution.
-//
-// This has to be a script rather than GET-then-INCRBY from Go. Two concurrent
-// requests for the last of a budget would both read the same "current", both
-// conclude there was room, and both be allowed — the exact overspend the cap
-// exists to prevent. Redis runs a script to completion against a single
-// keyspace, so the read and the increment cannot interleave.
 var checkAndSpend = redis.NewScript(`
 local key = KEYS[1]
 local amount = tonumber(ARGV[1])
@@ -60,17 +54,46 @@ func keyFor(agentID uuid.UUID, at time.Time) string {
 	return fmt.Sprintf("spend:%s:%s", agentID, at.UTC().Format("2006-01-02"))
 }
 
+// keyForNamespaced names a counter that is deliberately not the agent's real one.
+func keyForNamespaced(namespace string, agentID uuid.UUID, at time.Time) string {
+	return fmt.Sprintf("spend:bench:%s:%s:%s", namespace, agentID, at.UTC().Format("2006-01-02"))
+}
+
 // CheckAndSpend atomically admits or rejects a spend against the agent's cap.
-//
-// On success the amount is already committed to the day's total — this is a
-// reservation, not a dry run. spentCents is the day's total after the attempt:
-// the new total when allowed, and the unchanged current total when denied.
 func (l *Limiter) CheckAndSpend(ctx context.Context, agentID uuid.UUID, amountCents, capCents int64) (allowed bool, spentCents int64, err error) {
 	if amountCents < 0 {
 		return false, 0, fmt.Errorf("spendcap: negative amount %d", amountCents)
 	}
 
 	res, err := checkAndSpend.Run(ctx, l.rdb, []string{keyFor(agentID, time.Now())}, amountCents, capCents).Result()
+	if err != nil {
+		return false, 0, fmt.Errorf("spendcap: run script: %w", err)
+	}
+
+	pair, ok := res.([]any)
+	if !ok || len(pair) != 2 {
+		return false, 0, fmt.Errorf("spendcap: unexpected script result %#v", res)
+	}
+	verdict, ok1 := pair[0].(int64)
+	total, ok2 := pair[1].(int64)
+	if !ok1 || !ok2 {
+		return false, 0, fmt.Errorf("spendcap: unexpected script result types %#v", res)
+	}
+
+	return verdict == 1, total, nil
+}
+
+// CheckAndSpendNamespaced is CheckAndSpend against an isolated counter.
+func (l *Limiter) CheckAndSpendNamespaced(ctx context.Context, namespace string, agentID uuid.UUID, amountCents, capCents int64) (allowed bool, spentCents int64, err error) {
+	if amountCents < 0 {
+		return false, 0, fmt.Errorf("spendcap: negative amount %d", amountCents)
+	}
+	if namespace == "" {
+		return false, 0, fmt.Errorf("spendcap: namespace is required")
+	}
+
+	res, err := checkAndSpend.Run(ctx, l.rdb,
+		[]string{keyForNamespaced(namespace, agentID, time.Now())}, amountCents, capCents).Result()
 	if err != nil {
 		return false, 0, fmt.Errorf("spendcap: run script: %w", err)
 	}

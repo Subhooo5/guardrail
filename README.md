@@ -18,7 +18,7 @@ Built for Codestreet 2026.
 | Real-time spend caps            | `backend/internal/enforcement` |
 | Revocation + emergency stop     | `backend/internal/enforcement` |
 | Operator dashboard              | `frontend/`                    |
-| Accuracy + latency benchmark    | `loadtest/`                    |
+| Accuracy + latency benchmark    | `backend/internal/benchmark`   |
 
 
 ## Stack
@@ -107,12 +107,10 @@ npm run dev
 
 Serves the dashboard on `http://localhost:5173`.
 
-**5. Benchmark harness** (task 5 — not yet implemented)
-
-```bash
-cd loadtest
-go run . --target http://localhost:8080 --agents 50 --actions 1000
-```
+**5. Benchmark harness** — triggered from the dashboard's **Benchmarks** page, not a CLI. It runs
+in-process against the real policy engine, revocation state and spend logic, and reports enforcement
+accuracy plus p50/p95/p99 added latency. Runs never write to `audit_log` and never touch an agent's
+real spend counter.
 
 ## API surface
 
@@ -133,6 +131,8 @@ operator configuring policy.
 | POST   | `/v1/emergency-stop/clear` | operator      | Resume the fleet                          |
 | GET    | `/v1/system-state`         | operator      | Current fleet kill-switch state           |
 | GET    | `/v1/audit-log`            | operator      | Recent decisions, newest first            |
+| POST   | `/v1/benchmarks/run`       | operator      | Run the harness; returns the summary      |
+| GET    | `/v1/benchmarks`           | operator      | Past runs, most recent first              |
 | POST   | `/v1/actions/evaluate`     | **agent key** | Evaluate one action; returns allow/deny   |
 
 The evaluate endpoint derives the agent's identity from the API key. `agent_id` may be sent in the
